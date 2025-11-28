@@ -1,0 +1,78 @@
+version: '3.9'
+
+services:
+
+  # Nginx
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    ports:
+      - "9999:9999"  # porta que você vai acessar externamente
+    depends_on:
+      - api01
+      - api02
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "0.17"
+          memory: "10MB"
+
+  # Banco de dados PostgreSQL
+  db:
+    image: postgres:18-alpine
+    container_name: db
+    environment:
+      POSTGRES_DB: teste_elis_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "0.23"
+          memory: "140MB"
+
+  # API01 usando imagem pública Docker Hub
+  api01:
+    image: elisd2604/api01:latest
+    container_name: api01
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/teste_elis_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 1234
+    expose:
+      - "9999"  # apenas acessível via rede Docker
+    deploy:
+      resources:
+        limits:
+          cpus: "0.55"
+          memory: "200MB"
+
+  # API02 usando imagem pública Docker Hub
+  api02:
+    image: elisd2604/api02:latest
+    container_name: api02
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/teste_elis_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 1234
+    expose:
+      - "9999"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.55"
+          memory: "200MB"
+
+volumes:
+  db_data:

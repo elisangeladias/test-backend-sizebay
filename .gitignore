@@ -1,0 +1,19 @@
+# Diretórios de build
+/build/
+/out/
+/.gradle/
+
+# Arquivos do IntelliJ
+/.idea/
+/*.iml
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Arquivos temporários
+*.tmp
+*.swp
